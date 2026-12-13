@@ -91,6 +91,26 @@ For local development, Flask generates a temporary session secret when
 value when you need sessions to remain valid across server restarts. Do not use
 the development server or debug mode in production.
 
+## Deploy to Render
+
+The repository includes a Render Blueprint in `render.yaml`. It runs the app
+with Gunicorn and mounts a persistent disk at the SQLite database directory.
+Render requires a paid web-service plan for persistent disks; the Blueprint
+uses the Starter plan.
+
+1. Push the project to GitHub and sign in to [Render](https://dashboard.render.com).
+2. Select **New > Blueprint**, connect this repository, and apply the Blueprint.
+   Render generates `FLASK_SECRET_KEY` for the service.
+3. After the first deploy is live, open the service's **Shell** and run
+   `python create_admin.py`. Enter an administrator username and password when
+   prompted; do not put credentials in the repository.
+4. Open the service URL shown in Render and sign in with that administrator
+   account.
+
+The SQLite database persists across deploys on the attached disk. The app uses
+a single service instance because SQLite data on a Render disk cannot be shared
+between instances. Back up important library data regularly.
+
 ## Run regression tests
 
 From the project folder with the virtual environment activated, run:
