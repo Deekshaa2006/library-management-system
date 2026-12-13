@@ -1,0 +1,129 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Admin Dashboard | Library Management System{% endblock %}
+{% block header_title %}Dashboard{% endblock %}
+
+{% block admin_content %}
+<section class="page-intro" id="overview" aria-labelledby="overview-heading">
+    <div>
+        <h2 id="overview-heading">Overview</h2>
+        <p>Here’s what’s happening in your library today.</p>
+    </div>
+    <span class="live-indicator"><span></span> Live database figures</span>
+</section>
+
+<section class="stats-grid" aria-label="Library statistics">
+    <article class="stat-card stat-blue" id="books-stat">
+        <div class="stat-card-top">
+            <span class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17M9 6h7M9 10h7"/></svg>
+            </span>
+            <span class="stat-caption">IN COLLECTION</span>
+        </div>
+        <p class="stat-value">{{ "{:,}".format(stats["total_books"]) }}</p>
+        <h3>Total books</h3>
+        <p class="stat-description">Available and currently loaned copies</p>
+    </article>
+
+    <article class="stat-card stat-violet" id="students-stat">
+        <div class="stat-card-top">
+            <span class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A5.5 5.5 0 0 1 8 13h2a5.5 5.5 0 0 1 5.5 5.5V20zM16 4.8a3.5 3.5 0 0 1 0 6.4M17 14h.5a4 4 0 0 1 4 4v2h-4"/></svg>
+            </span>
+            <span class="stat-caption">REGISTERED</span>
+        </div>
+        <p class="stat-value">{{ "{:,}".format(stats["total_students"]) }}</p>
+        <h3>Students</h3>
+        <p class="stat-description">Registered library members</p>
+    </article>
+
+    <article class="stat-card stat-amber" id="issued-stat">
+        <div class="stat-card-top">
+            <span class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 3l-9 9M14 3h7v7"/></svg>
+            </span>
+            <span class="stat-caption">ON LOAN</span>
+        </div>
+        <p class="stat-value">{{ "{:,}".format(stats["issued_books"]) }}</p>
+        <h3>Currently issued</h3>
+        <p class="stat-description">Books not yet returned</p>
+    </article>
+
+    <article class="stat-card stat-green" id="returned-stat">
+        <div class="stat-card-top">
+            <span class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M8 12l2.5 2.5L16 9"/></svg>
+            </span>
+            <span class="stat-caption">COMPLETED</span>
+        </div>
+        <p class="stat-value">{{ "{:,}".format(stats["returned_books"]) }}</p>
+        <h3>Returned books</h3>
+        <p class="stat-description">Completed loan transactions</p>
+    </article>
+
+    <article class="stat-card stat-red" id="overdue-stat">
+        <div class="stat-card-top">
+            <span class="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
+            <span class="stat-caption">NEEDS ATTENTION</span>
+        </div>
+        <p class="stat-value">{{ "{:,}".format(stats["overdue_books"]) }}</p>
+        <h3>Overdue books</h3>
+        <p class="stat-description">Unreturned past their due date</p>
+    </article>
+</section>
+
+<section class="transactions-panel" id="recent-transactions" aria-labelledby="transactions-heading">
+    <div class="panel-heading">
+        <div>
+            <p class="header-kicker">LIBRARY ACTIVITY</p>
+            <h2 id="transactions-heading">Recent transactions</h2>
+        </div>
+        <div class="panel-heading-actions">
+            <span class="record-count">Latest {{ recent_transactions|length }}</span>
+            <a class="table-link" href="{{ url_for('transaction_history') }}">View history</a>
+        </div>
+    </div>
+
+    {% if recent_transactions %}
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Book</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Issue date</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="amount-column">Fine</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in recent_transactions %}
+                        <tr>
+                            <td class="book-cell">{{ transaction["book_title"] }}</td>
+                            <td>{{ transaction["student_name"] }}</td>
+                            <td>{{ transaction["issue_date"] }}</td>
+                            <td>{{ transaction["due_date"] }}</td>
+                            <td>
+                                <span class="status-badge status-{{ transaction['status']|lower }}">
+                                    <span></span>{{ transaction["status"] }}
+                                </span>
+                            </td>
+                            <td class="amount-column">{{ "%.2f"|format(transaction["fine"]) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <span class="empty-state-icon" aria-hidden="true">—</span>
+            <h3>No transactions yet</h3>
+            <p>Once a book is issued, its activity will appear here.</p>
+        </div>
+    {% endif %}
+</section>
+<p class="dashboard-footnote">Book totals count physical copies; issued, returned, and overdue totals count transactions.</p>
+{% endblock %}

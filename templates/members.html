@@ -1,0 +1,146 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Student Management | Library Management System{% endblock %}
+{% block header_title %}Student management{% endblock %}
+
+{% block admin_content %}
+<section class="page-intro book-page-intro" aria-labelledby="students-heading">
+    <div>
+        <h2 id="students-heading">Manage students</h2>
+        <p>Register library members and keep their contact details up to date.</p>
+    </div>
+    <span class="book-count">{{ students|length }} result{% if students|length != 1 %}s{% endif %}</span>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="book-messages" role="status" aria-live="polite">
+            {% for category, message in messages %}
+                <p class="message message-{{ category }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<section class="book-form-panel" aria-labelledby="register-student-heading">
+    <div class="panel-heading book-form-heading student-form-heading">
+        <div>
+            <p class="header-kicker">MEMBERSHIP</p>
+            <h2 id="register-student-heading">Register a student</h2>
+        </div>
+        <span class="id-note">Student ID is assigned automatically</span>
+    </div>
+
+    {% if errors %}
+        <div class="book-errors" role="alert">
+            <strong>Please correct the following:</strong>
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form class="book-form student-form" method="post" action="{{ url_for('students') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <div class="form-field">
+            <label for="name">Student name</label>
+            <input id="name" name="name" type="text" value="{{ form_values['name'] }}" maxlength="150" autocomplete="name" required>
+        </div>
+        <div class="form-field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" value="{{ form_values['email'] }}" maxlength="254" autocomplete="email" required>
+        </div>
+        <div class="form-field">
+            <label for="phone_number">Phone number</label>
+            <input id="phone_number" name="phone_number" type="tel" value="{{ form_values['phone_number'] }}" maxlength="30" autocomplete="tel" required>
+        </div>
+        <div class="form-field">
+            <label for="department">Department</label>
+            <input id="department" name="department" type="text" value="{{ form_values['department'] }}" maxlength="120" required>
+        </div>
+        <div class="form-actions">
+            <button class="primary-button" type="submit">Register student</button>
+        </div>
+    </form>
+</section>
+
+<section class="book-list-panel" aria-labelledby="student-list-heading">
+    <div class="book-list-heading">
+        <div>
+            <p class="header-kicker">REGISTERED MEMBERS</p>
+            <h2 id="student-list-heading">All students</h2>
+        </div>
+        <form class="book-search" method="get" action="{{ url_for('students') }}" role="search">
+            <label class="visually-hidden" for="student-search">Search students by name or student ID</label>
+            <input
+                id="student-search"
+                name="q"
+                type="search"
+                value="{{ search_query }}"
+                placeholder="Search name or student ID"
+            >
+            <button class="search-button" type="submit">Search</button>
+            {% if search_query %}
+                <a class="clear-search" href="{{ url_for('students') }}">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if students %}
+        <div class="table-scroll">
+            <table class="books-table students-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Student ID</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                        <tr>
+                            <td><span class="student-id">#{{ student["student_id"] }}</span></td>
+                            <td>
+                                <span class="book-title-cell">{{ student["name"] }}</span>
+                                <span class="book-author-cell">{{ student["email"] }}</span>
+                            </td>
+                            <td>{{ student["phone_number"] }}</td>
+                            <td>{{ student["department"] }}</td>
+                            <td>
+                                <div class="book-actions">
+                                    <a class="edit-button" href="{{ url_for('edit_student', student_id=student['student_id']) }}">Edit</a>
+                                    <form
+                                        class="inline-form"
+                                        method="post"
+                                        action="{{ url_for('delete_student', student_id=student['student_id']) }}"
+                                        data-confirm-delete="Delete {{ student['name'] }}'s student record? Students with transaction history cannot be deleted."
+                                    >
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                                        <button class="delete-button" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state book-empty-state">
+            <span class="empty-state-icon" aria-hidden="true">S</span>
+            <h3>{% if search_query %}No matching students{% else %}No students registered yet{% endif %}</h3>
+            <p>
+                {% if search_query %}
+                    Try another name or student ID.
+                {% else %}
+                    Register the first student using the form above.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

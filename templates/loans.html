@@ -1,0 +1,159 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Issue Book | Library Management System{% endblock %}
+{% block header_title %}Issue book{% endblock %}
+
+{% block admin_content %}
+<section class="page-intro book-page-intro" aria-labelledby="issue-heading">
+    <div>
+        <h2 id="issue-heading">Issue a book</h2>
+        <p>Choose a registered student and an available copy to create a loan.</p>
+    </div>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="book-messages" role="status" aria-live="polite">
+            {% for category, message in messages %}
+                <p class="message message-{{ category }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+{% if errors %}
+    <div class="book-errors" role="alert">
+        <strong>The book could not be issued:</strong>
+        <ul>
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<section class="book-form-panel issue-panel" aria-labelledby="issue-form-heading">
+    <div class="panel-heading book-form-heading">
+        <div>
+            <p class="header-kicker">NEW LOAN</p>
+            <h2 id="issue-form-heading">Loan details</h2>
+        </div>
+        <span class="loan-period-note">Standard loan period: 14 days</span>
+    </div>
+
+    {% if not registered_students %}
+        <p class="module-notice">Register a student before issuing a book. <a href="{{ url_for('students') }}">Go to Students</a></p>
+    {% endif %}
+    {% if not available_books %}
+        <p class="module-notice">There are no available book copies to issue. <a href="{{ url_for('books') }}">Manage books</a></p>
+    {% endif %}
+
+    <form class="book-form issue-form" method="post" action="{{ url_for('issue_book') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <div class="form-field">
+            <label for="student_id">Registered student</label>
+            <select id="student_id" name="student_id" required>
+                <option value="" disabled{% if not form_values["student_id"] %} selected{% endif %}>Choose a student</option>
+                {% for student in registered_students %}
+                    <option
+                        value="{{ student['student_id'] }}"
+                        {% if form_values["student_id"] == student["student_id"]|string %}selected{% endif %}
+                    >
+                        #{{ student["student_id"] }} — {{ student["name"] }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="book_id">Available book</label>
+            <select id="book_id" name="book_id" required>
+                <option value="" disabled{% if not form_values["book_id"] %} selected{% endif %}>Choose an available book</option>
+                {% for book in available_books %}
+                    <option
+                        value="{{ book['book_id'] }}"
+                        {% if form_values["book_id"] == book["book_id"]|string %}selected{% endif %}
+                    >
+                        {{ book["title"] }} ({{ book["available_quantity"] }} available)
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="issue_date">Issue date</label>
+            <input
+                id="issue_date"
+                name="issue_date"
+                type="date"
+                value="{{ form_values['issue_date'] }}"
+                max="{{ today_date }}"
+                data-issue-date
+                required
+            >
+        </div>
+        <div class="form-field">
+            <label for="due_date_preview">Due date</label>
+            <input
+                id="due_date_preview"
+                type="date"
+                value="{{ due_date_preview }}"
+                data-due-date
+                readonly
+                aria-describedby="due-date-help"
+            >
+            <small class="field-help" id="due-date-help">Automatically set to 14 days after issue.</small>
+        </div>
+        <div class="form-actions">
+            <button class="primary-button" type="submit" {% if not registered_students or not available_books %}disabled{% endif %}>
+                Issue book
+            </button>
+        </div>
+    </form>
+</section>
+
+<section class="book-list-panel issue-history-panel" aria-labelledby="recent-issues-heading">
+    <div class="book-list-heading">
+        <div>
+            <p class="header-kicker">LIBRARY ACTIVITY</p>
+            <h2 id="recent-issues-heading">Recent transactions</h2>
+        </div>
+        <span class="book-count">Latest {{ recent_transactions|length }}</span>
+    </div>
+
+    {% if recent_transactions %}
+        <div class="table-scroll">
+            <table class="books-table issue-history-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Book</th>
+                        <th scope="col">Issue date</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in recent_transactions %}
+                        <tr>
+                            <td>{{ transaction["student_name"] }}</td>
+                            <td class="book-cell">{{ transaction["book_title"] }}</td>
+                            <td>{{ transaction["issue_date"] }}</td>
+                            <td>{{ transaction["due_date"] }}</td>
+                            <td>
+                                <span class="status-badge status-{{ transaction['status']|lower }}">
+                                    <span></span>{{ transaction["status"] }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state book-empty-state">
+            <span class="empty-state-icon" aria-hidden="true">T</span>
+            <h3>No transactions yet</h3>
+            <p>Issued books will appear here after the first loan.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

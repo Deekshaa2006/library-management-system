@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block content %}
+<div class="admin-shell">
+    <aside class="sidebar" id="sidebar" data-sidebar>
+        <a class="sidebar-brand" href="{{ url_for('dashboard') }}">
+            <span class="sidebar-brand-mark" aria-hidden="true">L</span>
+            <span class="sidebar-brand-copy">
+                <strong>Library</strong>
+                <small>ADMINISTRATION</small>
+            </span>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <p class="nav-label">MENU</p>
+            <a class="nav-link{% if request.endpoint == 'dashboard' %} active{% endif %}" href="{{ url_for('dashboard') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a class="nav-link{% if request.endpoint in ['books', 'edit_book'] %} active{% endif %}" href="{{ url_for('books') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17M9 6h7M9 10h7"/></svg>
+                <span>Books</span>
+            </a>
+            <a class="nav-link{% if request.endpoint in ['students', 'edit_student'] %} active{% endif %}" href="{{ url_for('students') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A5.5 5.5 0 0 1 8 13h2a5.5 5.5 0 0 1 5.5 5.5V20zM16 4.8a3.5 3.5 0 0 1 0 6.4M17 14h.5a4 4 0 0 1 4 4v2h-4"/></svg>
+                <span>Students</span>
+            </a>
+            <a class="nav-link{% if request.endpoint == 'issue_book' %} active{% endif %}" href="{{ url_for('issue_book') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="7" cy="5" r="1"/><circle cx="7" cy="12" r="1"/><circle cx="7" cy="19" r="1"/></svg>
+                <span>Issue books</span>
+            </a>
+            <a class="nav-link{% if request.endpoint in ['return_books', 'process_return'] %} active{% endif %}" href="{{ url_for('return_books') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12a5 5 0 0 1 0 10H7"/><path d="m8 13-4 4 4 4M4 7l4-4"/></svg>
+                <span>Return books</span>
+            </a>
+            <a class="nav-link{% if request.endpoint == 'transaction_history' %} active{% endif %}" href="{{ url_for('transaction_history') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span>Transaction history</span>
+            </a>
+            <a class="nav-link" href="{{ url_for('dashboard') }}#overdue-stat">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                <span>Overdue books</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-account">
+            <div class="account-avatar" aria-hidden="true">{{ session["admin_username"][:1]|upper }}</div>
+            <div class="account-copy">
+                <strong>{{ session["admin_username"] }}</strong>
+                <span>Administrator</span>
+            </div>
+            <form class="sidebar-logout-form" method="post" action="{{ url_for('logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <button class="sidebar-logout" type="submit" aria-label="Log out">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                    <span>Log out</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <button class="sidebar-backdrop" type="button" aria-label="Close navigation" data-sidebar-backdrop></button>
+
+    <div class="main-panel">
+        <header class="dashboard-header">
+            <button
+                class="menu-toggle"
+                type="button"
+                aria-label="Open navigation"
+                aria-controls="sidebar"
+                aria-expanded="false"
+                data-sidebar-toggle
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="header-heading">
+                <p class="header-kicker">LIBRARY MANAGEMENT SYSTEM</p>
+                <h1>{% block header_title %}Dashboard{% endblock %}</h1>
+            </div>
+            <div class="header-welcome">
+                <span>Signed in as</span>
+                <strong>{{ session["admin_username"] }}</strong>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            {% block admin_content %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% endblock %}

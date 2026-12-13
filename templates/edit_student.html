@@ -1,0 +1,57 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Edit Student | Library Management System{% endblock %}
+{% block header_title %}Edit student{% endblock %}
+
+{% block admin_content %}
+<section class="page-intro" aria-labelledby="edit-student-heading">
+    <div>
+        <h2 id="edit-student-heading">Update student details</h2>
+        <p>The student ID stays the same so existing transaction records remain linked.</p>
+    </div>
+    <a class="back-link" href="{{ url_for('students') }}">Back to students</a>
+</section>
+
+{% if errors %}
+    <div class="book-errors" role="alert">
+        <strong>Please correct the following:</strong>
+        <ul>
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<section class="book-form-panel edit-book-panel">
+    <div class="panel-heading book-form-heading">
+        <div>
+            <p class="header-kicker">STUDENT ID #{{ student["student_id"] }}</p>
+            <h2>{{ student["name"] }}</h2>
+        </div>
+    </div>
+    <form class="book-form edit-book-form" method="post" action="{{ url_for('edit_student', student_id=student['student_id']) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <div class="form-field">
+            <label for="name">Student name</label>
+            <input id="name" name="name" type="text" value="{{ form_values['name'] }}" maxlength="150" autocomplete="name" required>
+        </div>
+        <div class="form-field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" value="{{ form_values['email'] }}" maxlength="254" autocomplete="email" required>
+        </div>
+        <div class="form-field">
+            <label for="phone_number">Phone number</label>
+            <input id="phone_number" name="phone_number" type="tel" value="{{ form_values['phone_number'] }}" maxlength="30" autocomplete="tel" required>
+        </div>
+        <div class="form-field">
+            <label for="department">Department</label>
+            <input id="department" name="department" type="text" value="{{ form_values['department'] }}" maxlength="120" required>
+        </div>
+        <div class="form-actions">
+            <button class="primary-button" type="submit">Save changes</button>
+            <a class="cancel-button" href="{{ url_for('students') }}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

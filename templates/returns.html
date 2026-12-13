@@ -1,0 +1,106 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Return Books | Library Management System{% endblock %}
+{% block header_title %}Return books{% endblock %}
+
+{% block admin_content %}
+<section class="page-intro book-page-intro" aria-labelledby="returns-heading">
+    <div>
+        <h2 id="returns-heading">Return an issued book</h2>
+        <p>Find an open loan by student ID or book ID, then record its return.</p>
+    </div>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="book-messages" role="status" aria-live="polite">
+            {% for category, message in messages %}
+                <p class="message message-{{ category }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<section class="book-list-panel returns-panel" aria-labelledby="issued-books-heading">
+    <div class="book-list-heading">
+        <div>
+            <p class="header-kicker">OPEN LOANS</p>
+            <h2 id="issued-books-heading">Currently issued books</h2>
+        </div>
+        <form class="book-search" method="get" action="{{ url_for('return_books') }}">
+            <label class="visually-hidden" for="return-search">Student ID or book ID</label>
+            <input
+                id="return-search"
+                name="q"
+                type="search"
+                value="{{ search_query }}"
+                placeholder="Search by student ID or book ID"
+            >
+            <button class="search-button" type="submit">Search</button>
+            {% if search_query %}
+                <a class="clear-search" href="{{ url_for('return_books') }}">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if issued_transactions %}
+        <div class="table-scroll">
+            <table class="books-table returns-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Student ID</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Book ID</th>
+                        <th scope="col">Book</th>
+                        <th scope="col">Issue date</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in issued_transactions %}
+                        <tr>
+                            <td>#{{ transaction["student_id"] }}</td>
+                            <td>{{ transaction["student_name"] }}</td>
+                            <td>#{{ transaction["book_id"] }}</td>
+                            <td class="book-cell">{{ transaction["book_title"] }}</td>
+                            <td>{{ transaction["issue_date"] }}</td>
+                            <td>{{ transaction["due_date"] }}</td>
+                            <td>
+                                <span class="status-badge status-{{ transaction['status']|lower }}">
+                                    <span></span>{{ transaction["status"] }}
+                                </span>
+                            </td>
+                            <td>
+                                <form
+                                    class="return-action-form"
+                                    method="post"
+                                    action="{{ url_for('process_return', transaction_id=transaction['transaction_id']) }}"
+                                    data-confirm-return="Record this book as returned today?"
+                                >
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="q" value="{{ search_query }}">
+                                    <button class="primary-button return-button" type="submit">Return book</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state book-empty-state">
+            <span class="empty-state-icon" aria-hidden="true">R</span>
+            <h3>{% if search_query %}No matching issued books{% else %}No books are currently issued{% endif %}</h3>
+            <p>
+                {% if search_query %}
+                    Try another student ID or book ID.
+                {% else %}
+                    Open loans will appear here when books are issued.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

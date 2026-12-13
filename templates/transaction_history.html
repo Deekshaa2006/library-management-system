@@ -1,0 +1,126 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Transaction History | Library Management System{% endblock %}
+{% block header_title %}Transaction history{% endblock %}
+
+{% block admin_content %}
+<section class="page-intro book-page-intro" aria-labelledby="history-heading">
+    <div>
+        <h2 id="history-heading">Transaction history</h2>
+        <p>Review every book loan, return, fine, and current status.</p>
+    </div>
+</section>
+
+{% if errors %}
+    <div class="book-errors history-errors" role="alert">
+        <strong>Check the filters:</strong>
+        <ul>
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<section class="book-form-panel history-filter-panel" aria-labelledby="history-filters-heading">
+    <div class="panel-heading book-form-heading">
+        <div>
+            <p class="header-kicker">FIND TRANSACTIONS</p>
+            <h2 id="history-filters-heading">Search and filter</h2>
+        </div>
+    </div>
+    <form class="history-filters" method="get" action="{{ url_for('transaction_history') }}">
+        <div class="form-field">
+            <label for="history-search">Search</label>
+            <input
+                id="history-search"
+                name="q"
+                type="search"
+                value="{{ search_query }}"
+                placeholder="Student, ID, or book"
+            >
+        </div>
+        <div class="form-field">
+            <label for="date-from">Issue date from</label>
+            <input id="date-from" name="date_from" type="date" value="{{ date_from }}">
+        </div>
+        <div class="form-field">
+            <label for="date-to">Issue date to</label>
+            <input id="date-to" name="date_to" type="date" value="{{ date_to }}">
+        </div>
+        <div class="form-field">
+            <label for="status-filter">Transaction status</label>
+            <select id="status-filter" name="status">
+                <option value=""{% if not status_filter %} selected{% endif %}>All statuses</option>
+                <option value="Issued"{% if status_filter == "Issued" %} selected{% endif %}>Issued</option>
+                <option value="Returned"{% if status_filter == "Returned" %} selected{% endif %}>Returned</option>
+                <option value="Overdue"{% if status_filter == "Overdue" %} selected{% endif %}>Overdue</option>
+            </select>
+        </div>
+        <div class="history-filter-actions">
+            <button class="primary-button" type="submit">Apply filters</button>
+            <a class="cancel-button" href="{{ url_for('transaction_history') }}">Clear filters</a>
+        </div>
+    </form>
+</section>
+
+<section class="book-list-panel history-list-panel" aria-labelledby="history-table-heading">
+    <div class="book-list-heading history-list-heading">
+        <div>
+            <p class="header-kicker">LIBRARY RECORDS</p>
+            <h2 id="history-table-heading">All transactions</h2>
+        </div>
+        <span class="book-count">{{ transactions|length }} result{% if transactions|length != 1 %}s{% endif %}</span>
+    </div>
+
+    {% if transactions %}
+        <div class="table-scroll">
+            <table class="books-table history-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Student</th>
+                        <th scope="col">Book title</th>
+                        <th scope="col">Issue date</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col">Return date</th>
+                        <th scope="col" class="amount-column">Fine</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                        <tr>
+                            <td>
+                                <span class="history-student-name">{{ transaction["student_name"] }}</span>
+                                <span class="history-student-id">ID #{{ transaction["student_id"] }}</span>
+                            </td>
+                            <td class="book-cell">{{ transaction["book_title"] }}</td>
+                            <td>{{ transaction["issue_date"] }}</td>
+                            <td>{{ transaction["due_date"] }}</td>
+                            <td>{{ transaction["return_date"] or "—" }}</td>
+                            <td class="amount-column">Rs. {{ "%.2f"|format(transaction["fine"]) }}</td>
+                            <td>
+                                <span class="status-badge status-{{ transaction['status']|lower }}">
+                                    <span></span>{{ transaction["status"] }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state book-empty-state">
+            <span class="empty-state-icon" aria-hidden="true">T</span>
+            <h3>{% if errors %}No transactions to show{% else %}No transactions found{% endif %}</h3>
+            <p>
+                {% if errors %}
+                    Correct the filter values to view matching records.
+                {% else %}
+                    Try changing your search or filters, or issue a book to create a transaction.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

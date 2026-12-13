@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login | Library Management System{% endblock %}
+{% block body_class %}login-page{% endblock %}
+
+{% block content %}
+<main class="login-shell">
+    <section class="login-welcome" aria-labelledby="login-welcome-heading">
+        <a class="login-brand" href="{{ url_for('login') }}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg>
+            </span>
+            <span>Campus Library</span>
+        </a>
+
+        <div class="login-welcome-copy">
+            <p class="eyebrow">A THOUGHTFUL SPACE FOR LEARNING</p>
+            <h1 id="login-welcome-heading">Library Management System</h1>
+            <p>Bring your campus collection, members, and daily library activity together.</p>
+        </div>
+
+        <div class="login-art" aria-hidden="true">
+            <svg viewBox="0 0 360 230">
+                <path d="M28 202h304" fill="none" stroke="#DCD5FF" stroke-linecap="round" stroke-width="3"/>
+                <rect x="57" y="106" width="56" height="96" rx="9" fill="#FFC9AA"/>
+                <path d="M72 121v64" stroke="#5146A5" stroke-linecap="round" stroke-width="3" opacity=".55"/>
+                <rect x="120" y="76" width="62" height="126" rx="9" fill="#FFE8A3"/>
+                <path d="M136 94v90" stroke="#5146A5" stroke-linecap="round" stroke-width="3" opacity=".55"/>
+                <rect x="190" y="94" width="54" height="108" rx="9" fill="#B9D7BE"/>
+                <path d="M205 110v76" stroke="#5146A5" stroke-linecap="round" stroke-width="3" opacity=".55"/>
+                <rect x="252" y="123" width="48" height="79" rx="9" fill="#DCD5FF"/>
+                <path d="M266 138v49" stroke="#5146A5" stroke-linecap="round" stroke-width="3" opacity=".55"/>
+                <path d="M83 94c10-20 23-25 37-30M215 79c11-17 23-23 39-25" fill="none" stroke="#DCD5FF" stroke-linecap="round" stroke-width="3"/>
+                <circle cx="119" cy="61" r="5" fill="#FFC9AA"/>
+                <circle cx="256" cy="52" r="5" fill="#FFE8A3"/>
+            </svg>
+        </div>
+
+        <p class="login-welcome-note">A calmer way to care for your library.</p>
+    </section>
+
+    <section class="login-panel" aria-labelledby="login-heading">
+        <div class="login-card">
+            <p class="eyebrow">ADMINISTRATOR PORTAL</p>
+            <h2 id="login-heading">Welcome back</h2>
+            <p class="intro">Sign in to manage your library.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="messages" role="alert" aria-live="polite">
+                        {% for category, message in messages %}
+                            <p class="message message-{{ category }}">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="post" action="{{ url_for('login') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+                <label for="username">Username</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    autocomplete="username"
+                    placeholder="Enter your username"
+                    required
+                >
+
+                <label for="password">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <button type="submit">Log in</button>
+            </form>
+
+            <p class="login-note">Authorized administrators only</p>
+        </div>
+    </section>
+</main>
+{% endblock %}

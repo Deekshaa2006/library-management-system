@@ -1,0 +1,163 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Book Management | Library Management System{% endblock %}
+{% block header_title %}Book management{% endblock %}
+
+{% block admin_content %}
+<section class="page-intro book-page-intro" aria-labelledby="books-heading">
+    <div>
+        <h2 id="books-heading">Manage books</h2>
+        <p>Add books to your collection, update details, or search the catalogue.</p>
+    </div>
+    <span class="book-count">{{ books|length }} result{% if books|length != 1 %}s{% endif %}</span>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="book-messages" role="status" aria-live="polite">
+            {% for category, message in messages %}
+                <p class="message message-{{ category }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<section class="book-form-panel" aria-labelledby="add-book-heading">
+    <div class="panel-heading book-form-heading">
+        <div>
+            <p class="header-kicker">CATALOGUE</p>
+            <h2 id="add-book-heading">Add a new book</h2>
+        </div>
+    </div>
+
+    {% if errors %}
+        <div class="book-errors" role="alert">
+            <strong>Please correct the following:</strong>
+            <ul>
+                {% for error in errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form class="book-form" method="post" action="{{ url_for('books') }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+        <div class="form-field">
+            <label for="title">Book title</label>
+            <input id="title" name="title" type="text" value="{{ form_values['title'] }}" maxlength="200" required>
+        </div>
+        <div class="form-field">
+            <label for="author">Author</label>
+            <input id="author" name="author" type="text" value="{{ form_values['author'] }}" maxlength="150" required>
+        </div>
+        <div class="form-field">
+            <label for="category">Category</label>
+            <input id="category" name="category" type="text" value="{{ form_values['category'] }}" maxlength="100" required>
+        </div>
+        <div class="form-field">
+            <label for="isbn">ISBN</label>
+            <input id="isbn" name="isbn" type="text" value="{{ form_values['isbn'] }}" maxlength="20" required>
+        </div>
+        <div class="form-field quantity-field">
+            <label for="total_quantity">Total copies</label>
+            <input
+                id="total_quantity"
+                name="total_quantity"
+                type="number"
+                min="0"
+                step="1"
+                value="{{ form_values['total_quantity'] }}"
+                required
+            >
+        </div>
+        <div class="form-actions">
+            <button class="primary-button" type="submit">Add book</button>
+        </div>
+    </form>
+</section>
+
+<section class="book-list-panel" aria-labelledby="book-list-heading">
+    <div class="book-list-heading">
+        <div>
+            <p class="header-kicker">YOUR COLLECTION</p>
+            <h2 id="book-list-heading">All books</h2>
+        </div>
+        <form class="book-search" method="get" action="{{ url_for('books') }}" role="search">
+            <label class="visually-hidden" for="book-search">Search books by title, author or ISBN</label>
+            <input
+                id="book-search"
+                name="q"
+                type="search"
+                value="{{ search_query }}"
+                placeholder="Search title, author or ISBN"
+            >
+            <button class="search-button" type="submit">Search</button>
+            {% if search_query %}
+                <a class="clear-search" href="{{ url_for('books') }}">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    {% if books %}
+        <div class="table-scroll">
+            <table class="books-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Book</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">ISBN</th>
+                        <th scope="col" class="number-column">Total</th>
+                        <th scope="col" class="number-column">Available</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                        <tr>
+                            <td>
+                                <span class="book-title-cell">{{ book["title"] }}</span>
+                                <span class="book-author-cell">{{ book["author"] }}</span>
+                            </td>
+                            <td>{{ book["category"] }}</td>
+                            <td>{{ book["isbn"] }}</td>
+                            <td class="number-column">{{ book["total_quantity"] }}</td>
+                            <td class="number-column">
+                                <span class="available-count{% if book['available_quantity'] == 0 %} unavailable{% endif %}">
+                                    {{ book["available_quantity"] }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="book-actions">
+                                    <a class="edit-button" href="{{ url_for('edit_book', book_id=book['book_id']) }}">Edit</a>
+                                    <form
+                                        class="inline-form"
+                                        method="post"
+                                        action="{{ url_for('delete_book', book_id=book['book_id']) }}"
+                                        data-confirm-delete="Delete '{{ book['title'] }}'? Books with transaction history cannot be deleted."
+                                    >
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                                        <button class="delete-button" type="submit">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state book-empty-state">
+            <span class="empty-state-icon" aria-hidden="true">B</span>
+            <h3>{% if search_query %}No matching books{% else %}Your catalogue is empty{% endif %}</h3>
+            <p>
+                {% if search_query %}
+                    Try another title, author, or ISBN.
+                {% else %}
+                    Add your first book using the form above.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
